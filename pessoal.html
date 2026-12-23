@@ -1,0 +1,1214 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Meu Hub Pessoal</title>
+<style>
+  :root{
+    --bg:#0a0a0c; --bg-2:#121216; --bg-3:#1a1a20; --bg-4:#22222a;
+    --border:#2a2a34; --text:#e8e8ee; --text-dim:#9a9aa8; --text-faint:#6a6a78;
+    --accent:#7c9cff; --accent-soft:#3d4a7a;
+    --green:#4ade80; --red:#f87171; --amber:#fbbf24;
+    --purple:#a78bfa; --pink:#f472b6; --cyan:#22d3ee; --orange:#fb923c;
+    --radius:14px; --shadow:0 8px 32px rgba(0,0,0,.4);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text);line-height:1.5;overflow-x:hidden;}
+  .app{display:flex;min-height:100vh}
+  .sidebar{width:230px;background:var(--bg-2);border-right:1px solid var(--border);padding:20px 12px;display:flex;flex-direction:column;gap:4px;position:sticky;top:0;height:100vh;overflow-y:auto;flex-shrink:0;}
+  .logo{font-size:16px;font-weight:700;padding:8px 12px 20px;display:flex;align-items:center;gap:10px;letter-spacing:.5px;}
+  .logo-dot{width:10px;height:10px;border-radius:50%;background:var(--accent);box-shadow:0 0 12px var(--accent)}
+  .nav-item{display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:10px;cursor:pointer;color:var(--text-dim);font-size:14px;font-weight:500;transition:all .18s;border:1px solid transparent;user-select:none;}
+  .nav-item:hover{background:var(--bg-3);color:var(--text)}
+  .nav-item.active{background:var(--bg-4);color:var(--text);border-color:var(--border)}
+  .nav-item.active .nav-ico{color:var(--accent)}
+  .nav-ico{font-size:16px;width:20px;text-align:center;transition:color .18s}
+  .main{flex:1;padding:28px 36px;max-width:1400px;margin:0 auto;width:100%}
+  
+  /* Controle de telas principais */
+  .view{display:none;}
+  .view.active{display:block;}
+  
+  h1{font-size:24px;font-weight:700;margin-bottom:4px;letter-spacing:-.3px}
+  .sub{color:var(--text-dim);font-size:14px;margin-bottom:24px}
+  h2{font-size:16px;font-weight:600;margin-bottom:14px;color:var(--text)}
+  .card{background:var(--bg-2);border:1px solid var(--border);border-radius:var(--radius);padding:20px;}
+  .grid{display:grid;gap:16px}
+  .grid-2{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+  .grid-3{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+  .grid-4{grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
+  .stat{background:var(--bg-2);border:1px solid var(--border);border-radius:var(--radius);padding:18px;position:relative;overflow:hidden;}
+  .stat::before{content:'';position:absolute;top:0;left:0;width:3px;height:100%;background:var(--accent);opacity:.8;}
+  .stat.green::before{background:var(--green)}
+  .stat.red::before{background:var(--red)}
+  .stat.amber::before{background:var(--amber)}
+  .stat.purple::before{background:var(--purple)}
+  .stat.cyan::before{background:var(--cyan)}
+  .stat-label{font-size:12px;color:var(--text-dim);text-transform:uppercase;letter-spacing:.8px;font-weight:600;margin-bottom:8px}
+  .stat-value{font-size:24px;font-weight:700;letter-spacing:-.5px}
+  .stat-sub{font-size:12px;color:var(--text-faint);margin-top:4px}
+  input,select,textarea,button{font-family:inherit;font-size:14px}
+  .field{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+  .field label{font-size:12px;color:var(--text-dim);font-weight:600;text-transform:uppercase;letter-spacing:.6px}
+  input,select,textarea{background:var(--bg-3);border:1px solid var(--border);color:var(--text);padding:11px 13px;border-radius:9px;outline:none;transition:all .18s;width:100%;}
+  input:focus,select:focus,textarea:focus{border-color:var(--accent-soft);box-shadow:0 0 0 3px rgba(124,156,255,.12);}
+  textarea{resize:vertical;min-height:70px}
+  .row{display:flex;gap:12px;flex-wrap:wrap}
+  .row>*{flex:1;min-width:130px}
+  .btn{background:var(--accent);color:#0a0a0c;border:none;padding:11px 20px;border-radius:9px;font-weight:600;cursor:pointer;transition:all .18s;display:inline-flex;align-items:center;gap:8px;justify-content:center;}
+  .btn:hover{filter:brightness(1.1);transform:translateY(-1px)}
+  .btn:active{transform:none}
+  .btn-ghost{background:var(--bg-3);color:var(--text);border:1px solid var(--border);}
+  .btn-ghost:hover{background:var(--bg-4)}
+  .btn-danger{background:var(--red);color:#0a0a0c}
+  .btn-sm{padding:7px 13px;font-size:13px}
+  .list{display:flex;flex-direction:column;gap:8px}
+  .item{background:var(--bg-3);border:1px solid var(--border);border-radius:11px;padding:14px 16px;display:flex;align-items:center;gap:14px;transition:all .15s;}
+  .item:hover{border-color:var(--accent-soft)}
+  .item-body{flex:1;min-width:0}
+  .item-title{font-weight:600;font-size:14px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .item-sub{font-size:12px;color:var(--text-dim);margin-top:2px}
+  .item-value{font-weight:700;font-size:15px;white-space:nowrap}
+  .badge{display:inline-block;padding:2px 9px;border-radius:20px;font-size:11px;font-weight:600;letter-spacing:.3px;}
+  .del{background:transparent;border:none;color:var(--text-faint);cursor:pointer;font-size:16px;padding:6px;border-radius:7px;transition:all .15s;line-height:1;}
+  .del:hover{color:var(--red);background:rgba(248,113,113,.1)}
+  .edit-btn{background:transparent;border:none;color:var(--text-faint);cursor:pointer;font-size:15px;padding:6px;border-radius:7px;transition:all .15s;line-height:1;}
+  .edit-btn:hover{color:var(--accent);background:rgba(124,156,255,.1)}
+  .empty{text-align:center;color:var(--text-faint);padding:40px 20px;font-size:14px;}
+  .bar{height:8px;background:var(--bg-4);border-radius:20px;overflow:hidden;margin-top:8px}
+  .bar-fill{height:100%;border-radius:20px;transition:width .4s ease}
+  
+  /* --- ABAS INTERNAS DE FINANÇAS (FORÇANDO FUNCIONAMENTO NO PC) --- */
+  .tabs { display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap; border-bottom: 1px solid var(--border); width: 100%; }
+  .tab { padding: 12px 20px; border-radius: 8px 8px 0 0; cursor: pointer; font-size: 14px; font-weight: 600; color: var(--text-dim); background: transparent; border: 1px solid transparent; border-bottom: none; user-select: none; position: relative; bottom: -1px; }
+  .tab:hover { color: var(--text); background: var(--bg-3); }
+  .tab.active { background: var(--bg-2); color: var(--accent); border-color: var(--border); border-bottom: 1px solid var(--bg-2); }
+  
+  /* Controle do conteúdo das abas de finanças - display none/block puro */
+  .fintab { display: none !important; }
+  .fintab.active { display: block !important; }
+
+  .chart-wrap{position:relative;height:260px;margin-top:10px}
+  canvas{max-width:100%}
+  .legend{display:flex;flex-wrap:wrap;gap:12px;margin-top:16px}
+  .legend-item{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--text-dim)}
+  .legend-dot{width:10px;height:10px;border-radius:3px}
+  .bday-next{background:linear-gradient(135deg,var(--bg-3),var(--bg-2));border:1px solid var(--border);border-radius:var(--radius);padding:24px;text-align:center;margin-bottom:18px;}
+  .bday-days{font-size:44px;font-weight:800;letter-spacing:-2px;background:linear-gradient(135deg,var(--purple),var(--pink));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .lock-screen{max-width:380px;margin:80px auto;text-align:center;}
+  .lock-icon{font-size:48px;margin-bottom:16px;opacity:.7}
+  .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(100px);background:var(--bg-4);border:1px solid var(--border);color:var(--text);padding:12px 22px;border-radius:11px;font-size:14px;font-weight:500;z-index:200;opacity:0;transition:all .3s;box-shadow:var(--shadow);}
+  .toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+  .toast.ok{border-color:var(--green)}
+  .toast.err{border-color:var(--red)}
+  .pw-val{font-family:monospace;letter-spacing:1px}
+  .eye{background:none;border:none;color:var(--text-dim);cursor:pointer;font-size:15px;padding:4px}
+  .eye:hover{color:var(--text)}
+  ::-webkit-scrollbar{width:10px;height:10px}
+  ::-webkit-scrollbar-track{background:var(--bg)}
+  ::-webkit-scrollbar-thumb{background:var(--bg-4);border-radius:10px}
+  ::-webkit-scrollbar-thumb:hover{background:#33333f}
+
+  .invoice-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:16px}
+  .invoice-total{font-size:20px;font-weight:700;color:var(--red)}
+  .invoice-paid{font-size:13px;color:var(--green);font-weight:600}
+  .invoice-due{font-size:13px;color:var(--text-dim)}
+  .invoice-item{display:flex;align-items:center;gap:12px;padding:12px 14px;background:var(--bg-3);border:1px solid var(--border);border-radius:10px;margin-bottom:8px;transition:all .15s}
+  .invoice-item:hover{border-color:var(--accent-soft)}
+  .invoice-item.parcela{border-left:3px solid var(--amber)}
+  .invoice-item.fixa{border-left:3px solid var(--cyan)}
+  .invoice-item.recorrente{border-left:3px solid var(--accent)}
+  .invoice-item.paid{opacity:.55}
+  .invoice-item.paid .item-title{text-decoration:line-through}
+  .invoice-check{width:20px;height:20px;border-radius:6px;border:2px solid var(--border);background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;color:transparent;font-size:13px;transition:all .15s;flex-shrink:0}
+  .invoice-check.checked{background:var(--green);border-color:var(--green);color:#0a0a0c}
+  .month-nav{display:flex;align-items:center;gap:10px;margin-bottom:18px}
+  .month-nav button{background:var(--bg-3);border:1px solid var(--border);color:var(--text);width:36px;height:36px;border-radius:9px;cursor:pointer;font-size:15px;transition:all .15s}
+  .month-nav button:hover{background:var(--bg-4)}
+  .month-label{font-size:16px;font-weight:700;min-width:150px;text-align:center}
+  .note-card{background:var(--bg-2);border:1px solid var(--border);border-radius:12px;padding:16px;position:relative;transition:all .15s}
+  .note-card:hover{border-color:var(--accent-soft)}
+  .note-title{font-weight:600;font-size:14px;margin-bottom:6px;padding-right:50px}
+  .note-body{font-size:13px;color:var(--text-dim);white-space:pre-wrap;line-height:1.6;max-height:120px;overflow:hidden}
+  .note-date{font-size:11px;color:var(--text-faint);margin-top:10px}
+  .note-actions{position:absolute;top:10px;right:10px;display:flex;gap:4px;opacity:0;transition:opacity .15s}
+  .note-card:hover .note-actions{opacity:1}
+  .note-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+
+  .cat-chip{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:20px;font-size:12px;font-weight:600;background:var(--bg-3);border:1px solid var(--border);color:var(--text-dim);}
+  .cat-chip .x{background:none;border:none;color:var(--text-faint);cursor:pointer;font-size:13px;padding:0;line-height:1}
+  .cat-chip .x:hover{color:var(--red)}
+
+  @media(max-width:820px){
+    .app{flex-direction:column}
+    .sidebar{width:100%;height:auto;position:sticky;top:0;z-index:50;flex-direction:row;overflow-x:auto;padding:10px;gap:6px;border-right:none;border-bottom:1px solid var(--border);}
+    .logo{padding:8px 10px;font-size:14px}
+    .logo span{display:none}
+    .nav-item{padding:9px 12px;white-space:nowrap;font-size:13px}
+    .nav-item .nav-txt{display:none}
+    .main{padding:18px 14px}
+    h1{font-size:20px}
+    .stat-value{font-size:20px}
+    .tabs{justify-content:center}
+    .tab{flex:1;padding:10px 8px;font-size:12px;text-align:center}
+  }
+  @media(max-width:480px){
+    .grid-3,.grid-4{grid-template-columns:1fr 1fr}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="logo"><span class="logo-dot"></span><span>Meu Hub</span></div>
+    <div class="nav-item active" data-view="dashboard">
+      <span class="nav-ico">◈</span><span class="nav-txt">Dashboard</span></div>
+    <div class="nav-item" data-view="financas">
+      <span class="nav-ico">💰</span><span class="nav-txt">Finanças</span></div>
+    <div class="nav-item" data-view="faturas">
+      <span class="nav-ico">📄</span><span class="nav-txt">Faturas</span></div>
+    <div class="nav-item" data-view="pessoas">
+      <span class="nav-ico">👥</span><span class="nav-txt">Pessoas</span></div>
+    <div class="nav-item" data-view="aniversarios">
+      <span class="nav-ico">🎂</span><span class="nav-txt">Aniversários</span></div>
+    <div class="nav-item" data-view="senhas">
+      <span class="nav-ico">🔒</span><span class="nav-txt">Senhas</span></div>
+    <div class="nav-item" data-view="notas">
+      <span class="nav-ico">📝</span><span class="nav-txt">Anotações</span></div>
+    <div class="nav-item" data-view="backup" style="margin-top:auto">
+      <span class="nav-ico">⚙</span><span class="nav-txt">Backup</span></div>
+  </aside>
+
+  <main class="main">
+    <!-- DASHBOARD -->
+    <section class="view active" id="view-dashboard">
+      <h1>Dashboard</h1>
+      <p class="sub">Visão geral de tudo em um só lugar</p>
+      <div class="grid grid-4" id="dash-stats" style="margin-bottom:20px"></div>
+      <div class="grid grid-2">
+        <div class="card">
+          <h2>Gastos por categoria</h2>
+          <div class="chart-wrap"><canvas id="dashChart"></canvas></div>
+          <div class="legend" id="dashLegend"></div>
+        </div>
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+            <h2 style="margin:0">Próximos aniversários</h2>
+            <span id="dashBdayFilter" style="font-size:12px;color:var(--text-faint)"></span>
+          </div>
+          <div id="dash-bdays" class="list"></div>
+        </div>
+      </div>
+      <div class="card" style="margin-top:16px">
+        <h2>Vencimentos do mês (fatura)</h2>
+        <div id="dash-invoices" class="list"></div>
+      </div>
+    </section>
+
+    <!-- FINANÇAS -->
+    <section class="view" id="view-financas">
+      <h1>Finanças</h1>
+      <p class="sub">Controle de gastos, salário e orçamento</p>
+      
+      <!-- Abas internas de Finanças -->
+      <div class="tabs">
+        <div class="tab active" data-fintab="gastos">Transações</div>
+        <div class="tab" data-fintab="salario">Salário / Receitas</div>
+        <div class="tab" data-fintab="metas">Metas</div>
+        <div class="tab" data-fintab="categorias">Categorias</div>
+      </div>
+
+      <div class="fintab active" id="fintab-gastos">
+        <div class="grid grid-3" id="fin-stats" style="margin-bottom:18px"></div>
+        <div class="card" style="margin-bottom:18px">
+          <h2 id="txFormTitle">Adicionar transação</h2>
+          <form id="txForm">
+            <div class="row">
+              <div class="field"><label>Descrição</label><input id="tx-desc" placeholder="Ex: Mercado" required></div>
+              <div class="field"><label>Valor total (R$)</label><input id="tx-val" type="number" step="0.01" min="0" placeholder="0,00" required></div>
+            </div>
+            <div class="row">
+              <div class="field"><label>Tipo</label>
+                <select id="tx-type"><option value="gasto">Gasto</option><option value="receita">Receita</option></select></div>
+              <div class="field"><label>Categoria</label><select id="tx-cat"></select></div>
+              <div class="field"><label>Data (1ª parcela)</label><input id="tx-date" type="date" required></div>
+            </div>
+            <div class="row">
+              <div class="field"><label>Parcelas</label><input id="tx-parcels" type="number" min="1" max="120" value="1" title="1 = à vista. 2+ cria parcelas mensais."></div>
+              <div class="field"><label>Tipo de lançamento</label>
+                <select id="tx-kind"><option value="unico">Único / parcelado</option><option value="fixo">Fixo (todo mês, sem fim)</option></select></div>
+            </div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap">
+              <button class="btn" type="submit" id="txSubmit">＋ Adicionar</button>
+              <button class="btn btn-ghost" type="button" id="txCancel" style="display:none">Cancelar edição</button>
+            </div>
+            <p style="font-size:12px;color:var(--text-faint);margin-top:10px" id="txHint">
+              💡 Parcelas: ex. "10x" divide o valor total em 10 parcelas mensais.<br>
+              💡 Fixo: repete todo mês indefinidamente (ex: aluguel, academia).</p>
+          </form>
+        </div>
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+            <h2 style="margin:0">Transações</h2>
+            <select id="txFilter" style="width:auto;padding:7px 11px;font-size:13px">
+              <option value="all">Todas</option><option value="gasto">Só gastos</option>
+              <option value="receita">Só receitas</option><option value="parcela">Só parceladas</option>
+              <option value="fixo">Só fixas</option>
+            </select>
+          </div>
+          <div id="tx-list" class="list"></div>
+        </div>
+      </div>
+
+      <div class="fintab" id="fintab-salario">
+        <div class="card" style="margin-bottom:18px">
+          <h2 id="fixFormTitle">Nova receita fixa / salário</h2>
+          <form id="fixForm">
+            <div class="row">
+              <div class="field"><label>Descrição</label><input id="fix-desc" placeholder="Ex: Salário" required></div>
+              <div class="field"><label>Valor (R$)</label><input id="fix-val" type="number" step="0.01" min="0" required></div>
+            </div>
+            <div class="row">
+              <div class="field"><label>Dia do mês (vencimento)</label><input id="fix-day" type="number" min="1" max="31" value="5" required></div>
+              <div class="field"><label>Início (mês/ano)</label><input id="fix-start" type="month" required></div>
+              <div class="field"><label>Fim (opcional)</label><input id="fix-end" type="month"></div>
+            </div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap">
+              <button class="btn" type="submit" id="fixSubmit">＋ Adicionar receita fixa</button>
+              <button class="btn btn-ghost" type="button" id="fixCancel" style="display:none">Cancelar edição</button>
+            </div>
+          </form>
+        </div>
+        <div id="fix-list" class="list"></div>
+      </div>
+
+      <div class="fintab" id="fintab-metas">
+        <div class="card" style="margin-bottom:18px">
+          <h2 id="goalFormTitle">Nova meta</h2>
+          <form id="goalForm">
+            <div class="row">
+              <div class="field"><label>Nome da meta</label><input id="goal-name" placeholder="Ex: Viagem" required></div>
+              <div class="field"><label>Valor alvo (R$)</label><input id="goal-target" type="number" step="0.01" min="0" required></div>
+              <div class="field"><label>Já guardado (R$)</label><input id="goal-saved" type="number" step="0.01" min="0" value="0"></div>
+            </div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap">
+              <button class="btn" type="submit" id="goalSubmit">＋ Adicionar meta</button>
+              <button class="btn btn-ghost" type="button" id="goalCancel" style="display:none">Cancelar edição</button>
+            </div>
+          </form>
+        </div>
+        <div id="goal-list" class="list"></div>
+      </div>
+
+      <div class="fintab" id="fintab-categorias">
+        <div class="card" style="margin-bottom:18px">
+          <h2>Adicionar categoria</h2>
+          <form id="catForm" style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end">
+            <div class="field" style="flex:1;min-width:200px;margin:0">
+              <label>Nome</label><input id="cat-name" placeholder="Ex: Pets" required></div>
+            <div class="field" style="margin:0"><label>Cor</label>
+              <input id="cat-color" type="color" value="#7c9cff" style="width:60px;height:43px;padding:4px;cursor:pointer"></div>
+            <button class="btn" type="submit">＋ Adicionar</button>
+          </form>
+        </div>
+        <div class="card">
+          <h2>Categorias cadastradas</h2>
+          <p style="font-size:13px;color:var(--text-dim);margin-bottom:14px">Categorias padrão do sistema não podem ser excluídas, mas você pode criar as suas.</p>
+          <div id="cat-list" style="display:flex;flex-wrap:wrap;gap:8px"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FATURAS -->
+    <section class="view" id="view-faturas">
+      <h1>Faturas</h1>
+      <p class="sub">Vencimentos do mês — parcelas, fixos e à vista</p>
+      <div class="month-nav">
+        <button id="prevMonth">◀</button>
+        <div class="month-label" id="invMonth">—</div>
+        <button id="nextMonth">▶</button>
+        <div style="flex:1"></div>
+        <button class="btn btn-sm btn-ghost" id="btnNewInvoice">＋ Nova transação</button>
+      </div>
+      <div class="grid grid-3" id="inv-stats" style="margin-bottom:18px"></div>
+      <div class="card" style="margin-bottom:16px">
+        <div class="invoice-head">
+          <h2 style="margin:0">Resumo da fatura</h2>
+          <div style="display:flex;gap:20px;flex-wrap:wrap">
+            <div><div class="invoice-due">Total</div><div class="invoice-total" id="inv-total">R$ 0,00</div></div>
+            <div><div class="invoice-due">Pago</div><div class="invoice-paid" id="inv-paid">R$ 0,00</div></div>
+            <div><div class="invoice-due">Em aberto</div><div class="invoice-total" id="inv-open" style="color:var(--amber)">R$ 0,00</div></div>
+          </div>
+        </div>
+        <div class="bar" style="height:12px"><div class="bar-fill" id="inv-bar" style="width:0%;background:var(--green)"></div></div>
+      </div>
+      <div class="card">
+        <h2>Lançamentos do mês</h2>
+        <div id="inv-list" class="list"></div>
+      </div>
+    </section>
+
+    <!-- PESSOAS -->
+    <section class="view" id="view-pessoas">
+      <h1>Pessoas</h1>
+      <p class="sub">Cadastro de contatos e números</p>
+      <div class="card" style="margin-bottom:18px">
+        <h2 id="personFormTitle">Adicionar pessoa</h2>
+        <form id="personForm">
+          <div class="row">
+            <div class="field"><label>Nome</label><input id="p-name" placeholder="Nome" required></div>
+            <div class="field"><label>Telefone</label><input id="p-phone" placeholder="(00) 00000-0000"></div>
+            <div class="field"><label>Email</label><input id="p-email" type="email" placeholder="email@exemplo.com"></div>
+          </div>
+          <div class="field"><label>Observação</label><input id="p-note" placeholder="Opcional"></div>
+          <div style="display:flex;gap:10px">
+            <button class="btn" type="submit" id="personSubmit">＋ Adicionar</button>
+            <button class="btn btn-ghost" type="button" id="personCancel" style="display:none">Cancelar edição</button>
+          </div>
+        </form>
+      </div>
+      <div id="person-list" class="list"></div>
+    </section>
+
+    <!-- ANIVERSÁRIOS -->
+    <section class="view" id="view-aniversarios">
+      <h1>Aniversários</h1>
+      <p class="sub">Nunca esqueça uma data importante</p>
+      <div class="bday-next" id="bday-next"></div>
+      <div class="card" style="margin-bottom:18px">
+        <h2 id="bdayFormTitle">Adicionar aniversário</h2>
+        <form id="bdayForm">
+          <div class="row">
+            <div class="field"><label>Nome</label><input id="b-name" placeholder="Nome" required></div>
+            <div class="field"><label>Data de nascimento</label><input id="b-date" type="date" required></div>
+          </div>
+          <div style="display:flex;gap:10px">
+            <button class="btn" type="submit" id="bdaySubmit">＋ Adicionar</button>
+            <button class="btn btn-ghost" type="button" id="bdayCancel" style="display:none">Cancelar edição</button>
+          </div>
+        </form>
+      </div>
+      <div id="bday-list" class="list"></div>
+    </section>
+
+    <!-- SENHAS -->
+    <section class="view" id="view-senhas">
+      <div id="pw-lock" class="lock-screen">
+        <div class="lock-icon">🔒</div>
+        <h1 style="margin-bottom:6px">Senhas protegidas</h1>
+        <p class="sub">Crie uma senha-mestra. Ela criptografa tudo localmente.</p>
+        <div class="card" style="text-align:left">
+          <div class="field"><label>Senha-mestra</label><input id="pw-master" type="password" placeholder="Mínimo 4 caracteres"></div>
+          <button class="btn" style="width:100%" id="pw-enter">Desbloquear</button>
+          <p style="font-size:12px;color:var(--text-faint);margin-top:12px;text-align:center">Primeira vez? A senha criada será a usada sempre.</p>
+        </div>
+      </div>
+      <div id="pw-content" style="display:none">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+          <h1>Senhas</h1>
+          <button class="btn-ghost btn btn-sm" id="pw-lock-btn">🔒 Bloquear</button>
+        </div>
+        <p class="sub">Cofre criptografado com AES-GCM</p>
+        <div class="card" style="margin-bottom:18px">
+          <h2 id="pwFormTitle">Adicionar senha</h2>
+          <form id="pwForm">
+            <div class="row">
+              <div class="field"><label>Serviço</label><input id="pw-service" placeholder="Ex: Gmail" required></div>
+              <div class="field"><label>Usuário / Email</label><input id="pw-user" placeholder="usuario@exemplo.com"></div>
+            </div>
+            <div class="row">
+              <div class="field"><label>Senha</label><input id="pw-pass" type="text" placeholder="Senha" required></div>
+              <div class="field"><label>Categoria</label>
+                <select id="pw-cat"><option>Cartão</option><option>Rede social</option><option>Banco</option><option>Email</option><option>Outros</option></select></div>
+            </div>
+            <div class="field"><label>Nota (opcional)</label><input id="pw-note" placeholder="Dica, recuperação..."></div>
+            <div style="display:flex;gap:10px">
+              <button class="btn" type="submit" id="pwSubmit">＋ Adicionar</button>
+              <button class="btn btn-ghost" type="button" id="pwCancel" style="display:none">Cancelar edição</button>
+            </div>
+          </form>
+        </div>
+        <div id="pw-list" class="list"></div>
+      </div>
+    </section>
+
+    <!-- ANOTAÇÕES -->
+    <section class="view" id="view-notas">
+      <h1>Anotações</h1>
+      <p class="sub">Bloco de notas rápido e organizado</p>
+      <div class="card" style="margin-bottom:18px">
+        <h2 id="noteFormTitle">Nova anotação</h2>
+        <form id="noteForm">
+          <div class="row">
+            <div class="field"><label>Título</label><input id="note-title" placeholder="Ex: Ideia de projeto" required></div>
+            <div class="field"><label>Cor</label>
+              <select id="note-color"><option value="">Padrão</option><option value="#7c9cff">Azul</option><option value="#4ade80">Verde</option><option value="#fbbf24">Âmbar</option><option value="#f472b6">Rosa</option><option value="#a78bfa">Roxo</option><option value="#22d3ee">Ciano</option></select></div>
+          </div>
+          <div class="field"><label>Conteúdo</label><textarea id="note-body" placeholder="Escreva aqui..." required></textarea></div>
+          <div style="display:flex;gap:10px">
+            <button class="btn" type="submit" id="noteSubmit">＋ Salvar anotação</button>
+            <button class="btn btn-ghost" type="button" id="noteCancel" style="display:none">Cancelar edição</button>
+          </div>
+        </form>
+      </div>
+      <div style="display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap">
+        <input id="noteSearch" placeholder="🔍 Buscar anotações..." style="flex:1;min-width:200px">
+      </div>
+      <div class="note-grid" id="note-grid"></div>
+    </section>
+
+    <!-- BACKUP -->
+    <section class="view" id="view-backup">
+      <h1>Backup & Dados</h1>
+      <p class="sub">Exporte ou importe tudo</p>
+      <div class="grid grid-2">
+        <div class="card">
+          <h2>Exportar</h2>
+          <p style="font-size:13px;color:var(--text-dim);margin-bottom:14px">Baixa um arquivo JSON com todos os seus dados (senhas ficam criptografadas).</p>
+          <button class="btn" id="btn-export">⬇ Baixar backup</button>
+        </div>
+        <div class="card">
+          <h2>Importar</h2>
+          <p style="font-size:13px;color:var(--text-dim);margin-bottom:14px">Restaura a partir de um backup. Isso substitui os dados atuais.</p>
+          <input type="file" id="importFile" accept=".json" style="margin-bottom:12px">
+          <button class="btn btn-ghost" id="btn-import">⬆ Importar</button>
+        </div>
+      </div>
+      <div class="card" style="margin-top:16px">
+        <h2>Zona de perigo</h2>
+        <p style="font-size:13px;color:var(--text-dim);margin-bottom:14px">Apaga permanentemente todos os dados deste navegador.</p>
+        <button class="btn btn-danger" id="btn-wipe">Apagar tudo</button>
+      </div>
+    </section>
+  </main>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const DB = {
+  get(k, def){ try{ return JSON.parse(localStorage.getItem('hub_'+k)) ?? def; }catch(e){ return def; } },
+  set(k, v){ localStorage.setItem('hub_'+k, JSON.stringify(v)); }
+};
+let toastT;
+function toast(msg, type='ok'){
+  const el = document.getElementById('toast');
+  el.textContent = msg; el.className = 'toast show ' + type;
+  clearTimeout(toastT); toastT = setTimeout(()=> el.className='toast', 2600);
+}
+function fmt(v){ return 'R$ ' + Number(v||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}); }
+function fmtDate(d){ if(!d) return ''; const [y,m,dd]=d.split('-'); return `${dd}/${m}/${y}`; }
+function today(){ return new Date().toISOString().slice(0,10); }
+function currentMonth(){ return new Date().toISOString().slice(0,7); }
+function monthLabel(m){ const [y,mm]=m.split('-'); const names=['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez']; return names[parseInt(mm)-1]+'/'+y; }
+function monthLabelLong(m){ const [y,mm]=m.split('-'); const names=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro']; return names[parseInt(mm)-1]+' de '+y; }
+function addMonth(m, n){ const [y,mm]=m.split('-').map(Number); const d=new Date(y, mm-1+n, 1); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'); }
+function esc(s){ return String(s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+// Navegação Principal
+document.querySelectorAll('.nav-item').forEach(n=>{
+  n.onclick = ()=>{
+    document.querySelectorAll('.nav-item').forEach(x=>x.classList.remove('active'));
+    document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));
+    n.classList.add('active');
+    document.getElementById('view-'+n.dataset.view).classList.add('active');
+    if(n.dataset.view==='dashboard') renderDashboard();
+    if(n.dataset.view==='financas') renderFinancas();
+    if(n.dataset.view==='faturas') renderInvoices();
+    if(n.dataset.view==='aniversarios') renderBdays();
+    if(n.dataset.view==='notas') renderNotes();
+  };
+});
+
+// Lógica das Abas de Finanças (Simples e Direta)
+document.querySelectorAll('.tab').forEach(t=>{
+  t.onclick = ()=>{
+    // Remove active de todas
+    document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+    document.querySelectorAll('.fintab').forEach(x=>x.classList.remove('active'));
+    
+    // Adiciona active no clicado
+    t.classList.add('active');
+    document.getElementById('fintab-' + t.dataset.fintab).classList.add('active');
+    
+    if(t.dataset.fintab==='categorias') renderCatList();
+  };
+});
+
+const DEFAULT_CATS = {
+  'Alimentação':'#4ade80','Moradia':'#7c9cff','Transporte':'#fbbf24',
+  'Lazer':'#a78bfa','Saúde':'#f472b6','Compras':'#fb923c',
+  'Contas':'#22d3ee','Salário':'#4ade80','Outros':'#9a9aa8'
+};
+let customCats = DB.get('customCats', {});
+function allCats(){ return { ...DEFAULT_CATS, ...customCats }; }
+function catColor(name){ return allCats()[name] || '#9a9aa8'; }
+function fillCatSelect(){
+  const sel = document.getElementById('tx-cat');
+  const cur = sel.value;
+  sel.innerHTML = Object.keys(allCats()).map(c=> `<option value="${esc(c)}">${esc(c)}</option>`).join('');
+  if(cur) sel.value = cur;
+}
+function renderCatList(){
+  const cats = allCats();
+  const list = document.getElementById('cat-list');
+  list.innerHTML = Object.entries(cats).map(([name,color])=>{
+    const isCustom = name in customCats;
+    return `<span class="cat-chip" style="border-color:${color}44;color:${color}">
+      <span style="width:8px;height:8px;border-radius:50%;background:${color}"></span>
+      ${esc(name)}
+      ${isCustom?`<button class="x" onclick="delCat('${esc(name).replace(/'/g,"\\'")}')" title="Excluir">✕</button>`
+        :`<span style="font-size:10px;color:var(--text-faint)">padrão</span>`}
+    </span>`;
+  }).join('');
+}
+document.getElementById('catForm').onsubmit = e=>{
+  e.preventDefault();
+  const name = document.getElementById('cat-name').value.trim();
+  const color = document.getElementById('cat-color').value;
+  if(!name){ toast('Nome obrigatório','err'); return; }
+  if(name in DEFAULT_CATS){ toast('Essa categoria já existe no sistema','err'); return; }
+  customCats[name] = color;
+  DB.set('customCats', customCats);
+  e.target.reset();
+  document.getElementById('cat-color').value = '#7c9cff';
+  renderCatList(); fillCatSelect();
+  toast('Categoria adicionada');
+};
+function delCat(name){
+  if(!confirm('Excluir categoria "'+name+'"?')) return;
+  delete customCats[name];
+  DB.set('customCats', customCats);
+  renderCatList(); fillCatSelect();
+  toast('Categoria removida');
+}
+
+let tx = DB.get('tx', []);
+let fixedIncomes = DB.get('fixedIncomes', []);
+let goals = DB.get('goals', []);
+let people = DB.get('people', []);
+let bdays = DB.get('bdays', []);
+let notes = DB.get('notesList', []);
+
+let editingTxId = null; let editingFixId = null; let editingGoalId = null;
+let editingPersonId = null; let editingBdayId = null;
+
+document.getElementById('txForm').onsubmit = e=>{
+  e.preventDefault();
+  const desc = document.getElementById('tx-desc').value.trim();
+  const valTotal = parseFloat(document.getElementById('tx-val').value);
+  const type = document.getElementById('tx-type').value;
+  const cat = document.getElementById('tx-cat').value;
+  const date = document.getElementById('tx-date').value;
+  const parcels = Math.max(1, parseInt(document.getElementById('tx-parcels').value)||1);
+  const kind = document.getElementById('tx-kind').value;
+
+  if(!desc || isNaN(valTotal) || valTotal<=0 || !date){ toast('Preencha tudo corretamente','err'); return; }
+
+  if(editingTxId !== null){
+    const t = tx.find(x=>x.id===editingTxId);
+    if(!t){ toast('Transação não encontrada','err'); cancelTxEdit(); return; }
+    t.desc = desc; t.descRaw = desc; t.val = valTotal; t.type = type; t.cat = cat; t.date = date; t.kind = kind;
+    saveTx(); cancelTxEdit(); renderFinancas(); renderInvoices(); renderDashboard();
+    toast('Transação atualizada'); return;
+  }
+
+  if(kind === 'fixo'){
+    tx.push({ id:Date.now(), desc, descRaw:desc, val:valTotal, type, cat, date, kind:'fixo', parcels:1, paid:false });
+    saveTx(); e.target.reset(); document.getElementById('tx-date').value = today(); document.getElementById('tx-parcels').value = 1;
+    renderFinancas(); renderDashboard(); renderInvoices(); toast('Lançamento fixo criado'); return;
+  }
+
+  const groupId = 'g'+Date.now();
+  const valParcela = Math.round((valTotal/parcels)*100)/100;
+  const [Y, M] = date.slice(0,7).split('-').map(Number);
+  const day = parseInt(date.slice(8,10),10);
+
+  for(let i=0;i<parcels;i++){
+    const d = new Date(Y, (M-1)+i, day);
+    const iso = d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+    tx.push({ id:Date.now()+i, groupId: parcels>1 ? groupId : null, desc: parcels>1 ? `${desc} (${i+1}/${parcels})` : desc, descRaw: desc, val: valParcela, type, cat, date: iso, kind:'unico', parcels, parcelNum: i+1, paid: false });
+  }
+  saveTx(); e.target.reset(); document.getElementById('tx-date').value = today(); document.getElementById('tx-parcels').value = 1;
+  renderFinancas(); renderDashboard(); renderInvoices(); toast(parcels>1 ? `${parcels} parcelas criadas` : 'Transação adicionada');
+};
+
+function cancelTxEdit(){
+  editingTxId = null; document.getElementById('txForm').reset(); document.getElementById('tx-date').value = today(); document.getElementById('tx-parcels').value = 1;
+  document.getElementById('txFormTitle').textContent = 'Adicionar transação'; document.getElementById('txSubmit').textContent = '＋ Adicionar';
+  document.getElementById('txCancel').style.display = 'none'; document.getElementById('txHint').style.display = 'block';
+}
+document.getElementById('txCancel').onclick = cancelTxEdit;
+
+function editTx(id){
+  const t = tx.find(x=>x.id===id);
+  if(!t) return;
+  editingTxId = id;
+  document.getElementById('tx-desc').value = t.descRaw || t.desc; document.getElementById('tx-val').value = t.val;
+  document.getElementById('tx-type').value = t.type; document.getElementById('tx-cat').value = t.cat;
+  document.getElementById('tx-date').value = t.date; document.getElementById('tx-parcels').value = 1;
+  document.getElementById('tx-parcels').disabled = true; document.getElementById('tx-kind').value = t.kind || 'unico';
+  document.getElementById('txFormTitle').textContent = 'Editar transação'; document.getElementById('txSubmit').textContent = '✓ Salvar alterações';
+  document.getElementById('txCancel').style.display = 'inline-flex'; document.getElementById('txHint').style.display = 'none';
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function saveTx(){ DB.set('tx', tx); }
+function delTx(id){ tx = tx.filter(t=>t.id!==id); saveTx(); renderFinancas(); renderDashboard(); renderInvoices(); toast('Removida'); }
+function delGroup(gid){ if(!confirm('Excluir todas as parcelas deste grupo?')) return; tx = tx.filter(t=>t.groupId!==gid); saveTx(); renderFinancas(); renderInvoices(); toast('Grupo removido'); }
+function togglePaid(id){ const t = tx.find(x=>x.id===id); if(t){ t.paid = !t.paid; saveTx(); renderInvoices(); renderDashboard(); } }
+document.getElementById('txFilter').onchange = renderFinancas;
+
+function renderFinancas(){
+  fillCatSelect();
+  const cm = currentMonth();
+  const mes = tx.filter(t=>t.date.slice(0,7)===cm && t.kind!=='fixo');
+  const gastos = mes.filter(t=>t.type==='gasto').reduce((s,t)=>s+t.val,0);
+  const receitasTx = mes.filter(t=>t.type==='receita').reduce((s,t)=>s+t.val,0);
+  const fixasMes = fixedIncomes.filter(f=> cm>=f.start && (!f.end || cm<=f.end)).reduce((s,f)=>s+f.val,0);
+  const saldo = receitasTx + fixasMes - gastos;
+
+  document.getElementById('fin-stats').innerHTML = `
+    <div class="stat green"><div class="stat-label">Receitas</div><div class="stat-value" style="color:var(--green)">${fmt(receitasTx+fixasMes)}</div></div>
+    <div class="stat red"><div class="stat-label">Gastos</div><div class="stat-value" style="color:var(--red)">${fmt(gastos)}</div></div>
+    <div class="stat ${saldo>=0?'green':'red'}"><div class="stat-label">Saldo do mês</div><div class="stat-value" style="color:${saldo>=0?'var(--green)':'var(--red)'}">${fmt(saldo)}</div></div>
+  `;
+
+  const f = document.getElementById('txFilter').value;
+  let nonFixed = tx.filter(t=> t.kind!=='fixo' || f==='fixo');
+  if(f==='gasto') nonFixed = nonFixed.filter(t=>t.type==='gasto');
+  if(f==='receita') nonFixed = nonFixed.filter(t=>t.type==='receita');
+  if(f==='parcela') nonFixed = nonFixed.filter(t=>t.parcels>1);
+  if(f==='fixo') nonFixed = tx.filter(t=>t.kind==='fixo');
+  nonFixed.sort((a,b)=> b.date.localeCompare(a.date));
+
+  const list = document.getElementById('tx-list');
+  if(!nonFixed.length){ list.innerHTML = '<div class="empty">Nenhuma transação encontrada</div>'; }
+  else {
+    const groups = {}; const singles = [];
+    nonFixed.forEach(t=>{ if(t.groupId){ (groups[t.groupId]=groups[t.groupId]||[]).push(t); } else singles.push(t); });
+    let html = '';
+    singles.forEach(t=>{ html += itemTx(t); });
+    Object.entries(groups).forEach(([gid, arr])=>{
+      arr.sort((a,b)=>a.parcelNum-b.parcelNum);
+      const total = arr.reduce((s,x)=>s+x.val,0);
+      const pagas = arr.filter(x=>x.paid).length;
+      const color = catColor(arr[0].cat);
+      html += `<div class="item" style="border-left:3px solid ${color}">
+        <div class="item-body">
+          <div class="item-title">${esc(arr[0].descRaw||arr[0].desc)}
+            <span class="badge" style="background:${color}22;color:${color}">${esc(arr[0].cat)}</span>
+            <span class="badge" style="background:rgba(251,191,36,.15);color:var(--amber)">${arr.length}x parcelado</span>
+            <span class="badge" style="background:var(--bg-4);color:var(--text-dim)">${pagas}/${arr.length} pagas</span>
+          </div>
+          <div class="item-sub">1ª: ${fmtDate(arr[0].date)} · Última: ${fmtDate(arr[arr.length-1].date)}</div>
+          <div class="item-sub" style="margin-top:6px">
+            ${arr.map(a=>`<span style="display:inline-block;padding:2px 7px;margin:2px;border-radius:6px;font-size:11px;background:${a.paid?'rgba(74,222,128,.15)':'var(--bg-4)'};color:${a.paid?'var(--green)':'var(--text-dim)'}">${a.parcelNum}/${arr.length} · ${fmtDate(a.date)}</span>`).join('')}
+          </div>
+        </div>
+        <div class="item-value" style="color:${color}">${fmt(total)}</div>
+        <button class="del" onclick="delGroup('${gid}')" title="Excluir grupo">✕</button>
+      </div>`;
+    });
+    list.innerHTML = html;
+  }
+
+  const fl = document.getElementById('fix-list');
+  fl.innerHTML = fixedIncomes.length ? fixedIncomes.map(f=>`
+    <div class="item" style="border-left:3px solid var(--cyan)">
+      <div class="item-body"><div class="item-title">${esc(f.desc)}</div><div class="item-sub">Todo dia ${f.day} · ${monthLabel(f.start)}${f.end?' até '+monthLabel(f.end):' em diante'}</div></div>
+      <div class="item-value" style="color:var(--cyan)">+ ${fmt(f.val)}</div>
+      <button class="edit-btn" onclick="editFixed(${f.id})" title="Editar">✎</button>
+      <button class="del" onclick="delFixed(${f.id})" title="Excluir">✕</button>
+    </div>`).join('') : '<div class="empty">Nenhuma receita fixa</div>';
+
+  const gl = document.getElementById('goal-list');
+  gl.innerHTML = goals.length ? goals.map(g=>{
+    const pct = Math.min(100, (g.saved/g.target)*100);
+    const color = pct>=100?'var(--green)':pct>=50?'var(--amber)':'var(--accent)';
+    return `<div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+        <div class="item-title">${esc(g.name)}</div>
+        <div style="display:flex;gap:4px"><button class="edit-btn" onclick="editGoal(${g.id})">✎</button><button class="del" onclick="delGoal(${g.id})">✕</button></div>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:13px;color:var(--text-dim)"><span>${fmt(g.saved)} de ${fmt(g.target)}</span><span style="color:${color};font-weight:600">${pct.toFixed(0)}%</span></div>
+      <div class="bar"><div class="bar-fill" style="width:${pct}%;background:${color}"></div></div>
+    </div>`;
+  }).join('') : '<div class="empty">Nenhuma meta criada</div>';
+  renderCatList();
+}
+
+function itemTx(t){
+  const color = t.type==='receita' ? 'var(--green)' : catColor(t.cat);
+  const sign = t.type==='receita' ? '+' : '−';
+  return `<div class="item">
+    <div style="width:4px;height:36px;border-radius:4px;background:${color}"></div>
+    <div class="item-body">
+      <div class="item-title">${esc(t.desc)}<span class="badge" style="background:${color}22;color:${color}">${esc(t.cat)}</span>
+        ${t.paid?'<span class="badge" style="background:rgba(74,222,128,.15);color:var(--green)">pago</span>':''}
+        ${t.kind==='fixo'?'<span class="badge" style="background:rgba(34,211,238,.15);color:var(--cyan)">fixo</span>':''}
+      </div>
+      <div class="item-sub">${fmtDate(t.date)}</div>
+    </div>
+    <div class="item-value" style="color:${color}">${sign} ${fmt(t.val)}</div>
+    <button class="edit-btn" onclick="editTx(${t.id})" title="Editar">✎</button>
+    <button class="del" onclick="delTx(${t.id})" title="Excluir">✕</button>
+  </div>`;
+}
+
+document.getElementById('fixForm').onsubmit = e=>{
+  e.preventDefault();
+  const desc = document.getElementById('fix-desc').value.trim();
+  const val = parseFloat(document.getElementById('fix-val').value);
+  const day = parseInt(document.getElementById('fix-day').value);
+  const start = document.getElementById('fix-start').value;
+  const end = document.getElementById('fix-end').value || null;
+  if(!desc || isNaN(val) || !start || !day){ toast('Preencha tudo','err'); return; }
+  if(editingFixId !== null){
+    const f = fixedIncomes.find(x=>x.id===editingFixId);
+    if(f){ f.desc=desc; f.val=val; f.day=day; f.start=start; f.end=end; }
+    DB.set('fixedIncomes', fixedIncomes); cancelFixEdit(); renderFinancas(); renderInvoices(); renderDashboard(); toast('Receita fixa atualizada'); return;
+  }
+  fixedIncomes.push({ id:Date.now(), desc, val, day, start, end });
+  DB.set('fixedIncomes', fixedIncomes); e.target.reset(); document.getElementById('fix-start').value = currentMonth();
+  renderFinancas(); renderInvoices(); renderDashboard(); toast('Receita fixa adicionada');
+};
+function editFixed(id){
+  const f = fixedIncomes.find(x=>x.id===id);
+  if(!f) return;
+  editingFixId = id;
+  document.getElementById('fix-desc').value = f.desc; document.getElementById('fix-val').value = f.val;
+  document.getElementById('fix-day').value = f.day; document.getElementById('fix-start').value = f.start;
+  document.getElementById('fix-end').value = f.end||''; document.getElementById('fixFormTitle').textContent = 'Editar receita fixa';
+  document.getElementById('fixSubmit').textContent = '✓ Salvar alterações'; document.getElementById('fixCancel').style.display = 'inline-flex';
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function cancelFixEdit(){
+  editingFixId = null; document.getElementById('fixForm').reset(); document.getElementById('fix-start').value = currentMonth();
+  document.getElementById('fixFormTitle').textContent = 'Nova receita fixa / salário'; document.getElementById('fixSubmit').textContent = '＋ Adicionar receita fixa';
+  document.getElementById('fixCancel').style.display = 'none';
+}
+document.getElementById('fixCancel').onclick = cancelFixEdit;
+function delFixed(id){ fixedIncomes = fixedIncomes.filter(f=>f.id!==id); DB.set('fixedIncomes', fixedIncomes); renderFinancas(); renderInvoices(); }
+
+document.getElementById('goalForm').onsubmit = e=>{
+  e.preventDefault();
+  const name = document.getElementById('goal-name').value.trim();
+  const target = parseFloat(document.getElementById('goal-target').value);
+  const saved = parseFloat(document.getElementById('goal-saved').value)||0;
+  if(!name||isNaN(target)||target<=0){ toast('Preencha tudo','err'); return; }
+  if(editingGoalId !== null){
+    const g = goals.find(x=>x.id===editingGoalId);
+    if(g){ g.name=name; g.target=target; g.saved=saved; }
+    DB.set('goals', goals); cancelGoalEdit(); renderFinancas(); toast('Meta atualizada'); return;
+  }
+  goals.push({ id:Date.now(), name, target, saved }); DB.set('goals', goals); e.target.reset(); renderFinancas(); toast('Meta criada');
+};
+function editGoal(id){
+  const g = goals.find(x=>x.id===id);
+  if(!g) return;
+  editingGoalId = id;
+  document.getElementById('goal-name').value = g.name; document.getElementById('goal-target').value = g.target;
+  document.getElementById('goal-saved').value = g.saved; document.getElementById('goalFormTitle').textContent = 'Editar meta';
+  document.getElementById('goalSubmit').textContent = '✓ Salvar alterações'; document.getElementById('goalCancel').style.display = 'inline-flex';
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function cancelGoalEdit(){
+  editingGoalId = null; document.getElementById('goalForm').reset();
+  document.getElementById('goalFormTitle').textContent = 'Nova meta'; document.getElementById('goalSubmit').textContent = '＋ Adicionar meta';
+  document.getElementById('goalCancel').style.display = 'none';
+}
+document.getElementById('goalCancel').onclick = cancelGoalEdit;
+function delGoal(id){ goals = goals.filter(g=>g.id!==id); DB.set('goals', goals); renderFinancas(); }
+
+let invoiceMonth = currentMonth();
+document.getElementById('prevMonth').onclick = ()=>{ invoiceMonth = addMonth(invoiceMonth,-1); renderInvoices(); };
+document.getElementById('nextMonth').onclick = ()=>{ invoiceMonth = addMonth(invoiceMonth,+1); renderInvoices(); };
+document.getElementById('btnNewInvoice').onclick = ()=>{ document.querySelector('.nav-item[data-view="financas"]').click(); };
+
+function itemsOfMonth(month){
+  const list = [];
+  tx.forEach(t=>{
+    if(t.kind==='fixo'){
+      const startMonth = t.date.slice(0,7);
+      if(month >= startMonth){
+        const day = parseInt(t.date.slice(8,10));
+        const iso = month+'-'+String(Math.min(day,28)).padStart(2,'0');
+        list.push({ ...t, id:'fix_'+t.id+'_'+month, _fromFixed:true, date:iso, paid: !!t['paid_'+month] });
+      }
+    } else if(t.date.slice(0,7) === month){ list.push(t); }
+  });
+  fixedIncomes.forEach(f=>{
+    if(month >= f.start && (!f.end || month <= f.end)){
+      list.push({ id:'fin_'+f.id+'_'+month, _fromFixedIncome:true, desc:f.desc, val:f.val, type:'receita', cat:'Salário', date: month+'-'+String(Math.min(f.day,28)).padStart(2,'0'), paid: true });
+    }
+  });
+  return list.sort((a,b)=> a.date.localeCompare(b.date));
+}
+
+function renderInvoices(){
+  document.getElementById('invMonth').textContent = monthLabelLong(invoiceMonth);
+  const items = itemsOfMonth(invoiceMonth);
+  const gastos = items.filter(x=>x.type==='gasto');
+  const receitas = items.filter(x=>x.type==='receita');
+  const totalGasto = gastos.reduce((s,x)=>s+x.val,0);
+  const totalReceita = receitas.reduce((s,x)=>s+x.val,0);
+  const pago = gastos.filter(x=>x.paid).reduce((s,x)=>s+x.val,0);
+  const aberto = totalGasto - pago;
+  const pct = totalGasto ? (pago/totalGasto)*100 : 0;
+
+  document.getElementById('inv-stats').innerHTML = `
+    <div class="stat red"><div class="stat-label">Total a pagar</div><div class="stat-value" style="color:var(--red)">${fmt(totalGasto)}</div><div class="stat-sub">${gastos.length} lançamentos</div></div>
+    <div class="stat green"><div class="stat-label">Receitas do mês</div><div class="stat-value" style="color:var(--green)">${fmt(totalReceita)}</div></div>
+    <div class="stat ${totalReceita-totalGasto>=0?'green':'red'}"><div class="stat-label">Sobra do mês</div><div class="stat-value" style="color:${totalReceita-totalGasto>=0?'var(--green)':'var(--red)'}">${fmt(totalReceita-totalGasto)}</div></div>
+  `;
+  document.getElementById('inv-total').textContent = fmt(totalGasto);
+  document.getElementById('inv-paid').textContent = fmt(pago);
+  document.getElementById('inv-open').textContent = fmt(aberto);
+  document.getElementById('inv-bar').style.width = pct+'%';
+
+  const list = document.getElementById('inv-list');
+  if(!items.length){ list.innerHTML = '<div class="empty">Nenhum lançamento neste mês</div>'; return; }
+
+  list.innerHTML = items.map(it=>{
+    const isParcela = it.parcels>1 && it.groupId;
+    const isFixa = it._fromFixed || it.kind==='fixo';
+    const isReceita = it.type==='receita';
+    const cls = isParcela?'parcela': isFixa?'fixa': isReceita?'recorrente':'';
+    const color = isReceita?'var(--green)': catColor(it.cat);
+    const sign = isReceita?'+':'−';
+    const paidCls = it.paid ? 'paid' : '';
+    return `<div class="invoice-item ${cls} ${paidCls}">
+      <div class="invoice-check ${it.paid?'checked':''}" onclick="togglePaidInvoice('${it.id}')" title="${it.paid?'Marcar como não pago':'Marcar como pago'}">✓</div>
+      <div class="item-body">
+        <div class="item-title">${esc(it.desc)}
+          ${isParcela?`<span class="badge" style="background:rgba(251,191,36,.15);color:var(--amber)">parcela</span>`:''}
+          ${isFixa&&!isReceita?`<span class="badge" style="background:rgba(34,211,238,.15);color:var(--cyan)">fixo</span>`:''}
+          ${isReceita?`<span class="badge" style="background:rgba(74,222,128,.15);color:var(--green)">receita</span>`:''}
+        </div>
+        <div class="item-sub">${esc(it.cat)} · vence ${fmtDate(it.date)}</div>
+      </div>
+      <div class="item-value" style="color:${color}">${sign} ${fmt(it.val)}</div>
+    </div>`;
+  }).join('');
+}
+
+function togglePaidInvoice(id){
+  if(typeof id === 'number'){
+    const t = tx.find(x=>x.id===id);
+    if(t){ t.paid = !t.paid; saveTx(); renderInvoices(); renderDashboard(); renderFinancas(); }
+  } else if(id.startsWith('fix_')){
+    const parts = id.split('_'); const masterId = parseInt(parts[1]); const month = parts.slice(2).join('_');
+    const t = tx.find(x=>x.id===masterId);
+    if(t){ t['paid_'+month] = !t['paid_'+month]; saveTx(); renderInvoices(); renderDashboard(); renderFinancas(); }
+  }
+}
+
+document.getElementById('personForm').onsubmit = e=>{
+  e.preventDefault();
+  const name = document.getElementById('p-name').value.trim();
+  if(!name){ toast('Nome obrigatório','err'); return; }
+  const data = { name, phone:document.getElementById('p-phone').value.trim(), email:document.getElementById('p-email').value.trim(), note:document.getElementById('p-note').value.trim() };
+  if(editingPersonId !== null){
+    const p = people.find(x=>x.id===editingPersonId);
+    if(p) Object.assign(p, data);
+    DB.set('people', people); cancelPersonEdit(); renderPeople(); toast('Pessoa atualizada'); return;
+  }
+  people.push({ id:Date.now(), ...data }); DB.set('people', people); e.target.reset(); renderPeople(); toast('Pessoa adicionada');
+};
+function editPerson(id){
+  const p = people.find(x=>x.id===id);
+  if(!p) return;
+  editingPersonId = id;
+  document.getElementById('p-name').value = p.name; document.getElementById('p-phone').value = p.phone;
+  document.getElementById('p-email').value = p.email; document.getElementById('p-note').value = p.note;
+  document.getElementById('personFormTitle').textContent = 'Editar pessoa'; document.getElementById('personSubmit').textContent = '✓ Salvar alterações';
+  document.getElementById('personCancel').style.display = 'inline-flex'; window.scrollTo({top:0,behavior:'smooth'});
+}
+function cancelPersonEdit(){
+  editingPersonId = null; document.getElementById('personForm').reset();
+  document.getElementById('personFormTitle').textContent = 'Adicionar pessoa'; document.getElementById('personSubmit').textContent = '＋ Adicionar';
+  document.getElementById('personCancel').style.display = 'none';
+}
+document.getElementById('personCancel').onclick = cancelPersonEdit;
+function delPerson(id){ people = people.filter(p=>p.id!==id); DB.set('people', people); renderPeople(); }
+function renderPeople(){
+  const l = document.getElementById('person-list');
+  l.innerHTML = people.length ? people.map(p=>`
+    <div class="item">
+      <div style="width:38px;height:38px;border-radius:50%;background:var(--accent-soft);display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--accent)">${esc(p.name[0].toUpperCase())}</div>
+      <div class="item-body"><div class="item-title">${esc(p.name)}</div>
+        <div class="item-sub">${p.phone?'📞 '+esc(p.phone)+'  ':''}${p.email?'✉ '+esc(p.email):''}${p.note?'  · '+esc(p.note):''}</div>
+      </div>
+      <button class="edit-btn" onclick="editPerson(${p.id})" title="Editar">✎</button>
+      <button class="del" onclick="delPerson(${p.id})" title="Excluir">✕</button>
+    </div>`).join('') : '<div class="empty">Nenhuma pessoa cadastrada</div>';
+}
+
+document.getElementById('bdayForm').onsubmit = e=>{
+  e.preventDefault();
+  const name = document.getElementById('b-name').value.trim();
+  const date = document.getElementById('b-date').value;
+  if(!name||!date){ toast('Preencha tudo','err'); return; }
+  if(editingBdayId !== null){
+    const b = bdays.find(x=>x.id===editingBdayId);
+    if(b){ b.name=name; b.date=date; }
+    DB.set('bdays', bdays); cancelBdayEdit(); renderBdays(); renderDashboard(); toast('Aniversário atualizado'); return;
+  }
+  bdays.push({ id:Date.now(), name, date }); DB.set('bdays', bdays); e.target.reset(); renderBdays(); renderDashboard(); toast('Aniversário adicionado');
+};
+function editBday(id){
+  const b = bdays.find(x=>x.id===id);
+  if(!b) return;
+  editingBdayId = id;
+  document.getElementById('b-name').value = b.name; document.getElementById('b-date').value = b.date;
+  document.getElementById('bdayFormTitle').textContent = 'Editar aniversário'; document.getElementById('bdaySubmit').textContent = '✓ Salvar alterações';
+  document.getElementById('bdayCancel').style.display = 'inline-flex'; window.scrollTo({top:0,behavior:'smooth'});
+}
+function cancelBdayEdit(){
+  editingBdayId = null; document.getElementById('bdayForm').reset();
+  document.getElementById('bdayFormTitle').textContent = 'Adicionar aniversário'; document.getElementById('bdaySubmit').textContent = '＋ Adicionar';
+  document.getElementById('bdayCancel').style.display = 'none';
+}
+document.getElementById('bdayCancel').onclick = cancelBdayEdit;
+function delBday(id){ bdays = bdays.filter(b=>b.id!==id); DB.set('bdays', bdays); renderBdays(); renderDashboard(); }
+function daysUntilBday(dateStr){
+  const b = new Date(dateStr+'T00:00:00'); const now = new Date(); now.setHours(0,0,0,0);
+  let next = new Date(now.getFullYear(), b.getMonth(), b.getDate());
+  if(next < now) next.setFullYear(now.getFullYear()+1);
+  return Math.round((next - now)/(1000*60*60*24));
+}
+function ageOnNext(dateStr){
+  const b = new Date(dateStr+'T00:00:00'); const now = new Date();
+  let next = new Date(now.getFullYear(), b.getMonth(), b.getDate());
+  if(next < now) next.setFullYear(now.getFullYear()+1);
+  return next.getFullYear() - b.getFullYear();
+}
+function renderBdays(){
+  const sorted = bdays.slice().sort((a,b)=>daysUntilBday(a.date)-daysUntilBday(b.date));
+  const nextEl = document.getElementById('bday-next');
+  if(sorted.length){
+    const n = sorted[0], d = daysUntilBday(n.date);
+    nextEl.innerHTML = `<div class="stat-label">Próximo aniversário</div><div style="font-size:18px;font-weight:600;margin:6px 0">${esc(n.name)}</div><div class="bday-days">${d===0?'Hoje!':d+' dia'+(d>1?'s':'')}</div><div style="color:var(--text-dim);font-size:13px">completa ${ageOnNext(n.date)} anos</div>`;
+  } else { nextEl.innerHTML = '<div class="empty">Nenhum aniversário cadastrado</div>'; }
+  const l = document.getElementById('bday-list');
+  l.innerHTML = sorted.length ? sorted.map(b=>{
+    const d = daysUntilBday(b.date); const color = d===0?'var(--pink)':d<=7?'var(--amber)':'var(--text-dim)';
+    return `<div class="item">
+      <div style="font-size:22px">🎂</div>
+      <div class="item-body"><div class="item-title">${esc(b.name)}</div><div class="item-sub">${fmtDate(b.date)} · ${ageOnNext(b.date)} anos</div></div>
+      <div class="item-value" style="color:${color}">${d===0?'Hoje':d+'d'}</div>
+      <button class="edit-btn" onclick="editBday(${b.id})" title="Editar">✎</button>
+      <button class="del" onclick="delBday(${b.id})" title="Excluir">✕</button>
+    </div>`;
+  }).join('') : '';
+}
+
+let vaultKey = null; let pwItems = []; let editingPwId = null;
+async function deriveKey(master, salt){
+  const enc = new TextEncoder(); const base = await crypto.subtle.importKey('raw', enc.encode(master), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({ name:'PBKDF2', salt, iterations:150000, hash:'SHA-256' }, base, { name:'AES-GCM', length:256 }, false, ['encrypt','decrypt']);
+}
+function getSalt(){
+  let s = DB.get('pw_salt', null); if(!s){ s = Array.from(crypto.getRandomValues(new Uint8Array(16))); DB.set('pw_salt', s); } return new Uint8Array(s);
+}
+async function encryptData(key, obj){
+  const iv = crypto.getRandomValues(new Uint8Array(12)); const enc = new TextEncoder();
+  const data = await crypto.subtle.encrypt({name:'AES-GCM',iv}, key, enc.encode(JSON.stringify(obj)));
+  return { iv: Array.from(iv), data: Array.from(new Uint8Array(data)) };
+}
+async function decryptData(key, payload){
+  const dec = await crypto.subtle.decrypt({name:'AES-GCM', iv:new Uint8Array(payload.iv)}, key, new Uint8Array(payload.data));
+  return JSON.parse(new TextDecoder().decode(dec));
+}
+document.getElementById('pw-enter').onclick = async ()=>{
+  const master = document.getElementById('pw-master').value;
+  if(master.length < 4){ toast('Senha-mestra muito curta','err'); return; }
+  try{
+    const salt = getSalt(); const key = await deriveKey(master, salt); const stored = DB.get('pw_vault', null);
+    if(stored) pwItems = await decryptData(key, stored); else { pwItems = []; DB.set('pw_vault', await encryptData(key, pwItems)); }
+    vaultKey = key; document.getElementById('pw-lock').style.display = 'none'; document.getElementById('pw-content').style.display = 'block';
+    renderPw(); toast('Cofre desbloqueado');
+  }catch(e){ toast('Senha incorreta','err'); }
+};
+document.getElementById('pw-lock-btn').onclick = ()=>{
+  vaultKey = null; pwItems = []; document.getElementById('pw-master').value = '';
+  document.getElementById('pw-lock').style.display = 'block'; document.getElementById('pw-content').style.display = 'none'; toast('Cofre bloqueado');
+};
+async function saveVault(){ if(!vaultKey) return; DB.set('pw_vault', await encryptData(vaultKey, pwItems)); }
+document.getElementById('pwForm').onsubmit = async e=>{
+  e.preventDefault();
+  if(!vaultKey){ toast('Cofre bloqueado','err'); return; }
+  const data = { service: document.getElementById('pw-service').value.trim(), user: document.getElementById('pw-user').value.trim(), pass: document.getElementById('pw-pass').value, cat: document.getElementById('pw-cat').value, note: document.getElementById('pw-note').value.trim() };
+  if(editingPwId !== null){
+    const p = pwItems.find(x=>x.id===editingPwId); if(p) Object.assign(p, data);
+    await saveVault(); cancelPwEdit(); renderPw(); toast('Senha atualizada'); return;
+  }
+  pwItems.push({ id: Date.now(), ...data }); await saveVault(); e.target.reset(); renderPw(); toast('Senha salva');
+};
+function editPw(id){
+  const p = pwItems.find(x=>x.id===id); if(!p) return;
+  editingPwId = id;
+  document.getElementById('pw-service').value = p.service; document.getElementById('pw-user').value = p.user;
+  document.getElementById('pw-pass').value = p.pass; document.getElementById('pw-cat').value = p.cat; document.getElementById('pw-note').value = p.note;
+  document.getElementById('pwFormTitle').textContent = 'Editar senha'; document.getElementById('pwSubmit').textContent = '✓ Salvar alterações';
+  document.getElementById('pwCancel').style.display = 'inline-flex'; window.scrollTo({top:0,behavior:'smooth'});
+}
+function cancelPwEdit(){
+  editingPwId = null; document.getElementById('pwForm').reset();
+  document.getElementById('pwFormTitle').textContent = 'Adicionar senha'; document.getElementById('pwSubmit').textContent = '＋ Adicionar';
+  document.getElementById('pwCancel').style.display = 'none';
+}
+document.getElementById('pwCancel').onclick = cancelPwEdit;
+async function delPw(id){ pwItems = pwItems.filter(p=>p.id!==id); await saveVault(); renderPw(); toast('Removida'); }
+function renderPw(){
+  const l = document.getElementById('pw-list');
+  l.innerHTML = pwItems.length ? pwItems.map(p=>`
+    <div class="item">
+      <div class="item-body">
+        <div class="item-title">${esc(p.service)}<span class="badge" style="background:var(--accent-soft);color:var(--accent)">${esc(p.cat)}</span></div>
+        <div class="item-sub">${esc(p.user||'—')}</div>
+        <div class="pw-val" style="margin-top:6px;color:var(--text-dim)" id="pwv-${p.id}">••••••••</div>
+        ${p.note?'<div class="item-sub">📝 '+esc(p.note)+'</div>':''}
+      </div>
+      <button class="eye" onclick="togglePw(${p.id},'${esc(p.pass).replace(/'/g,"\\'")}')">👁</button>
+      <button class="eye" onclick="copyPw('${esc(p.pass).replace(/'/g,"\\'")}')">⧉</button>
+      <button class="edit-btn" onclick="editPw(${p.id})" title="Editar">✎</button>
+      <button class="del" onclick="delPw(${p.id})" title="Excluir">✕</button>
+    </div>`).join('') : '<div class="empty">Nenhuma senha salva</div>';
+}
+function togglePw(id, pass){ const el = document.getElementById('pwv-'+id); el.textContent = el.textContent.startsWith('•') ? pass : '••••••••'; }
+function copyPw(pass){ navigator.clipboard.writeText(pass).then(()=>toast('Copiada')); }
+
+let editingNoteId = null;
+function renderNotes(){
+  const grid = document.getElementById('note-grid');
+  const q = (document.getElementById('noteSearch').value||'').toLowerCase();
+  const filtered = notes.filter(n=> !q || n.title.toLowerCase().includes(q) || n.body.toLowerCase().includes(q)).sort((a,b)=> b.updated - a.updated);
+  if(!filtered.length){ grid.innerHTML = '<div class="empty" style="grid-column:1/-1">Nenhuma anotação ainda. Crie a primeira acima!</div>'; return; }
+  grid.innerHTML = filtered.map(n=>`
+    <div class="note-card" style="border-left:3px solid ${n.color||'var(--border)'}">
+      <div class="note-actions"><button class="eye" onclick="editNote(${n.id})" title="Editar">✎</button><button class="del" onclick="delNote(${n.id})" title="Excluir">✕</button></div>
+      <div class="note-title">${esc(n.title)}</div><div class="note-body">${esc(n.body)}</div>
+      <div class="note-date">${new Date(n.updated).toLocaleString('pt-BR')}</div>
+    </div>`).join('');
+}
+document.getElementById('noteSearch').oninput = renderNotes;
+document.getElementById('noteForm').onsubmit = e=>{
+  e.preventDefault();
+  const title = document.getElementById('note-title').value.trim(); const body = document.getElementById('note-body').value.trim(); const color = document.getElementById('note-color').value;
+  if(!title || !body){ toast('Preencha título e conteúdo','err'); return; }
+  if(editingNoteId){
+    const n = notes.find(x=>x.id===editingNoteId); if(n){ n.title=title; n.body=body; n.color=color; n.updated=Date.now(); } toast('Anotação atualizada');
+  } else { notes.push({ id:Date.now(), title, body, color, updated:Date.now() }); toast('Anotação criada'); }
+  DB.set('notesList', notes); cancelNoteEdit(); renderNotes();
+};
+function editNote(id){
+  const n = notes.find(x=>x.id===id); if(!n) return;
+  editingNoteId = id;
+  document.getElementById('note-title').value = n.title; document.getElementById('note-body').value = n.body; document.getElementById('note-color').value = n.color || '';
+  document.getElementById('noteFormTitle').textContent = 'Editar anotação'; document.getElementById('noteSubmit').textContent = '✓ Salvar alterações';
+  document.getElementById('noteCancel').style.display = 'inline-flex'; window.scrollTo({top:0,behavior:'smooth'});
+}
+function cancelNoteEdit(){
+  editingNoteId = null; document.getElementById('noteForm').reset();
+  document.getElementById('noteFormTitle').textContent = 'Nova anotação'; document.getElementById('noteSubmit').textContent = '＋ Salvar anotação';
+  document.getElementById('noteCancel').style.display = 'none';
+}
+document.getElementById('noteCancel').onclick = cancelNoteEdit;
+function delNote(id){ if(!confirm('Excluir esta anotação?')) return; notes = notes.filter(n=>n.id!==id); DB.set('notesList', notes); renderNotes(); toast('Excluída'); }
+
+function renderDashboard(){
+  const cm = currentMonth(); const itemsMes = itemsOfMonth(cm);
+  const gastos = itemsMes.filter(t=>t.type==='gasto').reduce((s,t)=>s+t.val,0);
+  const receitas = itemsMes.filter(t=>t.type==='receita').reduce((s,t)=>s+t.val,0);
+  const saldo = receitas - gastos;
+  const nextB = bdays.slice().sort((a,b)=>daysUntilBday(a.date)-daysUntilBday(b.date))[0];
+  const db = nextB ? daysUntilBday(nextB.date) : null;
+
+  document.getElementById('dash-stats').innerHTML = `
+    <div class="stat green"><div class="stat-label">Saldo do mês</div><div class="stat-value" style="color:${saldo>=0?'var(--green)':'var(--red)'}">${fmt(saldo)}</div><div class="stat-sub">${monthLabel(cm)}</div></div>
+    <div class="stat red"><div class="stat-label">Gastos</div><div class="stat-value">${fmt(gastos)}</div><div class="stat-sub">${itemsMes.filter(t=>t.type==='gasto').length} lançamentos</div></div>
+    <div class="stat purple"><div class="stat-label">Pessoas</div><div class="stat-value">${people.length}</div><div class="stat-sub">cadastradas</div></div>
+    <div class="stat amber"><div class="stat-label">Próx. aniversário</div><div class="stat-value">${db===null?'—':db===0?'Hoje':db+'d'}</div><div class="stat-sub">${nextB?esc(nextB.name):'—'}</div></div>
+  `;
+
+  const byCat = {};
+  itemsMes.filter(t=>t.type==='gasto').forEach(t=>{ byCat[t.cat] = (byCat[t.cat]||0) + t.val; });
+  drawPie('dashChart', byCat, 'dashLegend');
+
+  const sortedB = bdays.slice().sort((a,b)=>daysUntilBday(a.date)-daysUntilBday(b.date));
+  const within30 = sortedB.filter(b=> daysUntilBday(b.date) <= 30);
+  let showB, filterLabel;
+  if(within30.length > 0){ showB = within30.slice(0, 5); filterLabel = within30.length > 5 ? `Mostrando 5 de ${within30.length} nos próximos 30 dias` : `Próximos 30 dias`; }
+  else { showB = sortedB.slice(0, 3); filterLabel = showB.length ? 'Mais próximos' : ''; }
+  document.getElementById('dashBdayFilter').textContent = filterLabel;
+  document.getElementById('dash-bdays').innerHTML = showB.length ? showB.map(b=>{
+    const d = daysUntilBday(b.date); const color = d===0?'var(--pink)':d<=7?'var(--amber)':'var(--text-dim)';
+    return `<div class="item"><div style="font-size:18px">🎂</div><div class="item-body"><div class="item-title">${esc(b.name)}</div><div class="item-sub">${fmtDate(b.date)}</div></div><div class="item-value" style="color:${color}">${d===0?'Hoje':d+'d'}</div></div>`;
+  }).join('') : '<div class="empty">Nenhum aniversário cadastrado</div>';
+
+  const due = itemsMes.filter(t=>t.type==='gasto').sort((a,b)=>a.date.localeCompare(b.date)).slice(0,6);
+  document.getElementById('dash-invoices').innerHTML = due.length ? due.map(t=>{
+    const color = t.paid ? 'var(--green)' : catColor(t.cat);
+    return `<div class="item"><div class="invoice-check ${t.paid?'checked':''}" onclick="togglePaidInvoice('${t.id}')">✓</div><div class="item-body"><div class="item-title">${esc(t.desc)}</div><div class="item-sub">${esc(t.cat)} · vence ${fmtDate(t.date)}</div></div><div class="item-value" style="color:${color}">${fmt(t.val)}</div></div>`;
+  }).join('') : '<div class="empty">Sem vencimentos este mês</div>';
+}
+
+function drawPie(canvasId, data, legendId){
+  const canvas = document.getElementById(canvasId); if(!canvas) return;
+  const ctx = canvas.getContext('2d'); const dpr = window.devicePixelRatio || 1;
+  const rect = canvas.parentElement.getBoundingClientRect();
+  canvas.width = rect.width * dpr; canvas.height = rect.height * dpr;
+  canvas.style.width = rect.width+'px'; canvas.style.height = rect.height+'px';
+  ctx.scale(dpr, dpr); ctx.clearRect(0,0,rect.width,rect.height);
+  const entries = Object.entries(data); const total = entries.reduce((s,[,v])=>s+v, 0);
+  const legend = document.getElementById(legendId);
+  if(!total){ ctx.fillStyle = '#6a6a78'; ctx.font = '14px Segoe UI'; ctx.textAlign = 'center'; ctx.fillText('Sem dados de gastos este mês', rect.width/2, rect.height/2); legend.innerHTML = ''; return; }
+  const cx = rect.width/2, cy = rect.height/2; const r = Math.min(cx,cy) - 20; let start = -Math.PI/2;
+  entries.sort((a,b)=>b[1]-a[1]);
+  entries.forEach(([cat,val])=>{
+    const angle = (val/total) * Math.PI*2; const color = catColor(cat);
+    ctx.beginPath(); ctx.moveTo(cx,cy); ctx.arc(cx,cy,r,start,start+angle); ctx.closePath(); ctx.fillStyle = color; ctx.fill();
+    ctx.strokeStyle = '#0a0a0c'; ctx.lineWidth = 2; ctx.stroke(); start += angle;
+  });
+  ctx.beginPath(); ctx.arc(cx,cy,r*0.55,0,Math.PI*2); ctx.fillStyle = '#0a0a0c'; ctx.fill();
+  ctx.fillStyle = '#e8e8ee'; ctx.font = '700 18px Segoe UI'; ctx.textAlign = 'center'; ctx.fillText(fmt(total), cx, cy-2);
+  ctx.fillStyle = '#6a6a78'; ctx.font = '11px Segoe UI'; ctx.fillText('total', cx, cy+16);
+  legend.innerHTML = entries.map(([cat,val])=> `<div class="legend-item"><span class="legend-dot" style="background:${catColor(cat)}"></span>${esc(cat)} · ${fmt(val)}</div>`).join('');
+}
+
+document.getElementById('btn-export').onclick = ()=>{
+  const all = { tx, fixedIncomes, goals, people, bdays, notes, customCats, pw_salt: DB.get('pw_salt', null), pw_vault: DB.get('pw_vault', null), exportedAt: new Date().toISOString() };
+  const blob = new Blob([JSON.stringify(all,null,2)], {type:'application/json'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'hub-backup-'+today()+'.json'; a.click(); toast('Backup baixado');
+};
+document.getElementById('btn-import').onclick = ()=>{
+  const f = document.getElementById('importFile').files[0]; if(!f){ toast('Escolha um arquivo','err'); return; }
+  if(!confirm('Isso substitui todos os dados atuais. Continuar?')) return;
+  const r = new FileReader();
+  r.onload = e=>{
+    try{
+      const d = JSON.parse(e.target.result);
+      if(d.tx) DB.set('tx', d.tx); if(d.fixedIncomes) DB.set('fixedIncomes', d.fixedIncomes); if(d.goals) DB.set('goals', d.goals);
+      if(d.people) DB.set('people', d.people); if(d.bdays) DB.set('bdays', d.bdays); if(d.notes) DB.set('notesList', d.notes);
+      if(d.customCats) DB.set('customCats', d.customCats); if(d.pw_salt) DB.set('pw_salt', d.pw_salt); if(d.pw_vault) DB.set('pw_vault', d.pw_vault);
+      toast('Backup importado! Recarregando...'); setTimeout(()=>location.reload(), 1200);
+    }catch(err){ toast('Arquivo inválido','err'); }
+  };
+  r.readAsText(f);
+};
+document.getElementById('btn-wipe').onclick = ()=>{
+  if(!confirm('APAGAR TUDO? Isso não pode ser desfeito.')) return;
+  if(!confirm('Tem certeza absoluta?')) return;
+  Object.keys(localStorage).filter(k=>k.startsWith('hub_')).forEach(k=>localStorage.removeItem(k));
+  toast('Tudo apagado. Recarregando...'); setTimeout(()=>location.reload(), 1000);
+};
+
+document.getElementById('tx-date').value = today(); document.getElementById('fix-start').value = currentMonth();
+fillCatSelect(); renderFinancas(); renderPeople(); renderBdays(); renderInvoices(); renderNotes(); renderDashboard();
+window.addEventListener('resize', ()=>{ renderDashboard(); });
+</script>
+</body>
+</html>
